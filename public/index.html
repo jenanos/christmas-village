@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Julekalender</title>
+  <meta name="description" content="En levende julekalender med en liten nordisk julelandsby som utvikler seg hver dag i desember.">
+  <meta name="theme-color" content="#081130">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23081130'/%3E%3Cpath d='M32 8l6 14 15 1-11 10 4 15-14-8-14 8 4-15-11-10 15-1z' fill='%23f7c948'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage" role="img" aria-label="Julekalender">
+    <canvas id="layer-bg"></canvas>
+    <canvas id="layer-mid"></canvas>
+    <canvas id="layer-fg"></canvas>
+    <canvas id="layer-top"></canvas>
+    <div id="vignette"></div>
+  </div>
+  <div id="debug" hidden></div>
+  <noscript>
+    <p class="noscript">Julekalenderen trenger JavaScript for å vise julelandsbyen.</p>
+  </noscript>
+
+  <script src="js/core.js"></script>
+  <script src="js/date.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/features-base.js"></script>
+  <script src="js/features-advent.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

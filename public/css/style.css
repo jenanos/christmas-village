@@ -1,0 +1,59 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050a1a;
+  cursor: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#stage {
+  position: absolute;
+  overflow: hidden;
+  background: #081130;
+  opacity: 0;
+  transition: opacity 1.6s ease, transform 20s linear;
+}
+#stage.ready { opacity: 1; }
+#stage.ready.fade { opacity: 0; }
+
+#stage canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Myk mørk kant rundt bildet – en rimelig CSS-effekt i stedet for etterbehandling. */
+#vignette {
+  position: absolute;
+  inset: 0;
+  left: 0; top: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 62%, rgba(3, 6, 20, 0.45) 100%);
+}
+
+#debug {
+  position: fixed;
+  left: 12px;
+  bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font: 14px/1.2 monospace;
+  z-index: 10;
+}
+#debug[hidden] { display: none; }
+
+.noscript {
+  color: #fff;
+  font: 24px sans-serif;
+  text-align: center;
+  margin-top: 40vh;
+}

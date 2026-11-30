@@ -1,0 +1,10 @@
+{
+  "name": "julekalender-landsby",
+  "version": "1.0.0",
+  "private": true,
+  "description": "En levende julekalender for TV – en liten nordisk julelandsby som utvikler seg hver dag i desember.",
+  "scripts": {
+    "start": "python3 -m http.server 8080 --directory public",
+    "test": "node --test tests/date.test.js"
+  }
+}
