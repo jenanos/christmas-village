@@ -86,6 +86,8 @@
     XV.scene.computeGeometry();
     layout();
     drawStatic();
+    // Bildene i lukene lastes i bakgrunnen; da tegnes det statiske laget én gang til.
+    XV.scene.loadPhotos(state, drawStatic);
     engine = new XV.Engine(state, Q);
     t = 0;
     var info = state.day > 0 ? XV.DAYS[state.day - 1] : null;

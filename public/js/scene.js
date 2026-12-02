@@ -12,6 +12,33 @@
 
   var G = XV.geo = {};
   var FONT = '"Trebuchet MS", "Segoe UI", "Samsung Sans", "Tizen Sans", Verdana, sans-serif';
+  /** Størrelsen illustrasjonene i icons.js er tegnet for. */
+  var ICON = 88;
+  /** Nummerskiltet på lukkede luker (brukes også av åpningsanimasjonen). */
+  var BADGE = { r: 32, font1: 40, font2: 35 };
+
+  // ---------------------------------------------------------------
+  // Bilder i lukene (DAYS[].photo). Lastes bare for åpne luker, og
+  // bakgrunnslaget tegnes én gang til når de er klare.
+  // ---------------------------------------------------------------
+  var photos = {};
+  function photoReady(src) {
+    var p = photos[src];
+    return p && p.ok ? p.img : null;
+  }
+  function loadPhotos(st, done) {
+    var pending = 0, changed = false;
+    XV.DAYS.forEach(function (d) {
+      if (!d.photo || d.day > st.openCount || photos[d.photo]) return;
+      var img = new Image(), rec = { img: img, ok: false };
+      photos[d.photo] = rec;
+      pending++;
+      img.onload = function () { rec.ok = true; changed = true; finish(); };
+      img.onerror = function () { finish(); }; // da vises illustrasjonen i stedet
+      img.src = d.photo;
+    });
+    function finish() { if (--pending === 0 && changed) done(); }
+  }
 
   // ---------------------------------------------------------------
   // Geometri som både statiske og levende lag trenger
@@ -52,7 +79,8 @@
     var tx = L.tree.x;
     G.tree = {
       x: tx, base: L.tree.base,
-      tiers: [[298, 405, 66], [352, 485, 98], [420, 572, 124], [498, 662, 150], [584, 756, 176]],
+      // (fjerde lag er litt smalere så det ikke dekker lukene i hus 3 og 4)
+      tiers: [[298, 405, 66], [352, 485, 98], [420, 572, 124], [498, 662, 140], [584, 756, 176]],
       top: 298
     };
 
@@ -351,32 +379,44 @@
 
     if (open) {
       var info = XV.DAYS[win.n - 1];
+      var photo = info.photo && photoReady(info.photo);
       ctx.save();
       ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-      var g = ctx.createLinearGradient(0, y, 0, y + h);
-      if (info.iconSky) {
-        g.addColorStop(0, '#0f1d48'); g.addColorStop(1, '#2d4789');
+      if (photo) {
+        // Dagens bilde (bok, film …) fyller hele luken
+        ctx.drawImage(photo, x, y, w, h);
+        // Litt dybde og et glassskjær, så det ser ut som det står inne i vinduet
+        ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(20,16,30,0.28)';
+        ctx.strokeRect(x, y, w, h);
+        poly(ctx, [x + w * 0.52, y, x + w * 0.74, y, x + w * 0.28, y + h, x + w * 0.06, y + h], 'rgba(255,255,255,0.07)');
       } else {
-        g.addColorStop(0, '#fff0b8'); g.addColorStop(1, '#f5b555');
+        var g = ctx.createLinearGradient(0, y, 0, y + h);
+        if (info.iconSky) {
+          g.addColorStop(0, '#0f1d48'); g.addColorStop(1, '#2d4789');
+        } else {
+          g.addColorStop(0, '#fff0b8'); g.addColorStop(1, '#f5b555');
+        }
+        ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+        // Illustrasjonene er tegnet for 88×88 og skaleres til lukestørrelsen
+        ctx.translate(x, y); ctx.scale(w / ICON, h / ICON);
+        var icon = XV.icons[info.icon];
+        if (icon) icon(ctx, ICON, ICON);
       }
-      ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-      ctx.translate(x, y);
-      var icon = XV.icons[info.icon];
-      if (icon) icon(ctx, w, h);
       ctx.restore();
       // Små gardiner
-      if (!info.iconSky) {
-        poly(ctx, [x, y, x + 20, y, x, y + 34], 'rgba(200,51,58,0.85)');
-        poly(ctx, [x + w, y, x + w - 20, y, x + w, y + 34], 'rgba(200,51,58,0.85)');
+      if (!info.iconSky && !photo) {
+        poly(ctx, [x, y, x + 22, y, x, y + 38], 'rgba(200,51,58,0.85)');
+        poly(ctx, [x + w, y, x + w - 22, y, x + w, y + 38], 'rgba(200,51,58,0.85)');
       }
-      // Lite nummerskilt
-      circle(ctx, x + 13, y + 13, 12, P.cream);
+      // Lite nummerskilt (nede i hjørnet på bilder, så det ikke dekker tittelen)
+      var bx = x + 14, by = photo ? y + h - 14 : y + 14;
+      circle(ctx, bx, by, 13, P.cream);
       ctx.lineWidth = 2; ctx.strokeStyle = '#7d1d24';
-      ctx.beginPath(); ctx.arc(x + 13, y + 13, 12, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx, by, 13, 0, TAU); ctx.stroke();
       ctx.fillStyle = '#7d1d24';
-      ctx.font = 'bold 15px ' + FONT;
+      ctx.font = 'bold 16px ' + FONT;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(String(win.n), x + 13, y + 14);
+      ctx.fillText(String(win.n), bx, by + 1);
     } else {
       var sh = house.shutter, shD = U.shade(sh, -0.25);
       if (lit) { ctx.fillStyle = '#ffd36b'; ctx.fillRect(x, y, w, h); }
@@ -393,12 +433,12 @@
       }
       // Nummerskilt
       var cx = x + w / 2, cy = y + h / 2;
-      circle(ctx, cx + 1, cy + 2, 27, 'rgba(0,0,0,0.25)');
-      circle(ctx, cx, cy, 27, P.cream);
+      circle(ctx, cx + 1, cy + 2, BADGE.r, 'rgba(0,0,0,0.25)');
+      circle(ctx, cx, cy, BADGE.r, P.cream);
       ctx.lineWidth = 3; ctx.strokeStyle = '#b89a6a';
-      ctx.beginPath(); ctx.arc(cx, cy, 23.5, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, BADGE.r - 4, 0, TAU); ctx.stroke();
       ctx.fillStyle = '#7d1d24';
-      ctx.font = 'bold ' + (win.n >= 10 ? 30 : 34) + 'px ' + FONT;
+      ctx.font = 'bold ' + (win.n >= 10 ? BADGE.font2 : BADGE.font1) + 'px ' + FONT;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(win.n), cx, cy + 2);
     }
@@ -513,7 +553,7 @@
   function drawLamps(ctx, st) {
     var lit = st.has('houseLights');
     var snow = XV.PROGRESSION.snowDepth(st.day);
-    [285, 802, 1118, 1636].forEach(function (x) {
+    [276, 836, 1084, 1644].forEach(function (x) {
       var base = 804, top = base - 104;
       A.shadow(ctx, x, base, 16, 0.25);
       if (lit) U.glow(ctx, x, base + 4, 90, '#ffcf73', 0.25);
@@ -837,6 +877,8 @@
   // ---------------------------------------------------------------
   XV.scene = {
     computeGeometry: computeGeometry,
+    loadPhotos: loadPhotos,
+    BADGE: BADGE,
 
     drawBackground: function (ctx, st) {
       G.bulbs = [];

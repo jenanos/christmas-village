@@ -1,5 +1,5 @@
 /*
- * icons.js – små illustrasjoner inni åpne luker (88×88 logiske piksler).
+ * icons.js – små illustrasjoner inni åpne luker (tegnet i 88×88, skaleres til lukestørrelsen).
  * Hver funksjon får (ctx, w, h) med origo øverst til venstre i luken.
  * Navnene brukes i DAYS[].icon i config.js.
  */
