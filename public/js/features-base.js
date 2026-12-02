@@ -269,9 +269,10 @@
             ctx.fillRect(win.x + sw - 3, win.y, 3, win.h);
             ctx.fillRect(win.x + win.w - sw, win.y, 3, win.h);
             if (k < 0) {
-              A.circle(ctx, win.x + hw, win.y + win.h / 2, 27, XV.PALETTE.cream);
+              var B = XV.scene.BADGE;
+              A.circle(ctx, win.x + hw, win.y + win.h / 2, B.r, XV.PALETTE.cream);
               ctx.fillStyle = '#7d1d24';
-              ctx.font = 'bold ' + (win.n >= 10 ? 30 : 34) + 'px ' + XV.scene.FONT;
+              ctx.font = 'bold ' + (win.n >= 10 ? B.font2 : B.font1) + 'px ' + XV.scene.FONT;
               ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               ctx.fillText(String(win.n), win.x + hw, win.y + win.h / 2 + 2);
             }
@@ -444,8 +445,8 @@
           { x0: G.cabin.x + 40, x1: G.cabin.x - 34, y: G.cabin.y - 16, dir: -1, who: ['elf', 'fox'] },
           { x0: G.gingerbread.x, x1: G.gingerbread.x - 96, y: G.gingerbread.y - 8, dir: -1, who: ['elf', 'hare'], need: 'gingerbread' },
           { x0: 846, x1: 806, y: 772, dir: -1, who: ['elf'], clip: [0, 0, 818, 1080] },
-          { x0: 326, x1: 292, y: 770, dir: -1, who: ['elf'], clip: [0, 0, 300, 1080] },
-          { x0: 1594, x1: 1630, y: 770, dir: 1, who: ['elf'], clip: [1620, 0, 300, 1080] },
+          { x0: 314, x1: 280, y: 770, dir: -1, who: ['elf'], clip: [0, 0, 288, 1080] },
+          { x0: 1606, x1: 1642, y: 770, dir: 1, who: ['elf'], clip: [1632, 0, 300, 1080] },
           { vertical: true, x: 190, y0: 968, y1: 906, dir: 1, who: ['elf', 'hare'] }
         ].filter(function (s) { return !s.need || st.has(s.need); });
         var s = U.pick(spots);

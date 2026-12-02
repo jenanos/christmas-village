@@ -6,6 +6,9 @@
  *   title     – kort beskrivelse (vises ikke, brukes til skjermlesere/README)
  *   icon      – hvilken illustrasjon som vises i luken (se icons.js)
  *   iconSky   – true = luken har nattehimmel som bakgrunn i stedet for varmt lys
+ *   photo     – (valgfritt) bilde som fyller luken i stedet for illustrasjonen,
+ *               f.eks. dagens bok eller film. Lastes bare når luken er åpen.
+ *               Lag nye med tools/lag-lukebilder.py (beskjærer og stiliserer).
  *   features  – nye elementer i landsbyen fra denne dagen.
  *               En streng = elementet blir værende ut desember.
  *               { id, keep: false } = gjelder bare denne dagen.
@@ -21,12 +24,12 @@
   XV.DAYS = [
     { day: 1,  icon: 'snowflake',    title: 'De første snøfnuggene faller',            features: ['snowfall'] },
     { day: 2,  icon: 'elf',          title: 'En liten nisse dukker opp',               features: ['elves', 'peekers'] },
-    { day: 3,  icon: 'hare',         title: 'En hare hopper gjennom snøen',            features: ['hare'] },
-    { day: 4,  icon: 'lights',       title: 'Det tennes lys i husene',                 features: ['houseLights'] },
-    { day: 5,  icon: 'snowman',      title: 'En snømann bygges',                       features: ['snowman'] },
-    { day: 6,  icon: 'sledding',     title: 'Nissene aker',                            features: ['sledding'] },
-    { day: 7,  icon: 'reindeer',     title: 'Et reinsdyr dukker opp',                  features: ['reindeer'] },
-    { day: 8,  icon: 'gingerbread',  title: 'Pepperkakehuset åpner',                   features: ['gingerbread'] },
+    { day: 3,  icon: 'hare',         title: 'En hare hopper gjennom snøen',            photo: 'img/luker/verdensrommet.jpg',         features: ['hare'] },
+    { day: 4,  icon: 'lights',       title: 'Det tennes lys i husene',                 photo: 'img/luker/brillebjorn-gronn.jpg',     features: ['houseLights'] },
+    { day: 5,  icon: 'snowman',      title: 'En snømann bygges',                       photo: 'img/luker/kardemomme-by.jpg',         features: ['snowman'] },
+    { day: 6,  icon: 'sledding',     title: 'Nissene aker',                            photo: 'img/luker/brillebjorn-storebror.jpg', features: ['sledding'] },
+    { day: 7,  icon: 'reindeer',     title: 'Et reinsdyr dukker opp',                  photo: 'img/luker/karsten-petra.jpg',         features: ['reindeer'] },
+    { day: 8,  icon: 'gingerbread',  title: 'Pepperkakehuset åpner',                   photo: 'img/luker/alt-du-kan-bli.jpg',        features: ['gingerbread'] },
     { day: 9,  icon: 'birds',        title: 'Fugler samler seg rundt et fuglebrett',   features: ['birdFeeder'] },
     { day: 10, icon: 'snowballs',    title: 'Nissene har snøballkrig',                 features: ['snowballFight'] },
     { day: 11, icon: 'factory',      title: 'En liten julegavefabrikk åpner',          features: ['giftFactory'] },
@@ -91,21 +94,22 @@
   /*
    * Plassering i verden (logiske piksler, 1920×1080).
    * Seks hus med fire luker hver = 24 luker, nummerert hus for hus.
+   * Lukene er 104 px; husene er 256 px brede, slik at det blir 16 px mellom rammene.
    */
   XV.LAYOUT = {
     groundY: 770,
     roadY: 812,
     houseBase: 770,
     houseDepth: 24,
-    roofH: 108,
-    win: { size: 88, gap: 18, top: 22 },
+    roofH: 112,
+    win: { size: 104, top: 22 },
     houses: [
-      { x: 40,   w: 230, h: 300, side: 1,  wall: '#b8373b', shutter: '#2f6e4a', roof: '#5a2f2a', chimney: 0.45 },
-      { x: 300,  w: 230, h: 300, side: 1,  wall: '#e0a945', shutter: '#b8373b', roof: '#5b3b25', chimney: 0.6 },
-      { x: 560,  w: 230, h: 300, side: 1,  wall: '#3d6a8e', shutter: '#d9a441', roof: '#2c3550', chimney: 0.35 },
-      { x: 1130, w: 230, h: 300, side: -1, wall: '#2f7756', shutter: '#c13c3c', roof: '#253b33', chimney: 0.4 },
-      { x: 1390, w: 230, h: 300, side: -1, wall: '#c45a3f', shutter: '#2b5e8c', roof: '#4f2a22', chimney: 0.6 },
-      { x: 1650, w: 230, h: 300, side: -1, wall: '#ebe2cf', shutter: '#b8373b', roof: '#5a3a30', chimney: 0.45 }
+      { x: 8,    w: 256, h: 340, side: 1,  wall: '#b8373b', shutter: '#2f6e4a', roof: '#5a2f2a', chimney: 0.45 },
+      { x: 288,  w: 256, h: 340, side: 1,  wall: '#e0a945', shutter: '#b8373b', roof: '#5b3b25', chimney: 0.6 },
+      { x: 568,  w: 256, h: 340, side: 1,  wall: '#3d6a8e', shutter: '#d9a441', roof: '#2c3550', chimney: 0.35 },
+      { x: 1096, w: 256, h: 340, side: -1, wall: '#2f7756', shutter: '#c13c3c', roof: '#253b33', chimney: 0.4 },
+      { x: 1376, w: 256, h: 340, side: -1, wall: '#c45a3f', shutter: '#2b5e8c', roof: '#4f2a22', chimney: 0.6 },
+      { x: 1656, w: 256, h: 340, side: -1, wall: '#ebe2cf', shutter: '#b8373b', roof: '#5a3a30', chimney: 0.45 }
     ],
     tree: { x: 960, base: 772 },
     moon: { x: 1735, y: 120, r: 50 },

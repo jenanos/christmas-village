@@ -109,13 +109,15 @@ public/
   js/date.js              Oslo-tid, adventssøndager, URL-parametere (testes i Node)
   js/config.js            ★ Dagene, progresjon, kvalitetsnivåer, farger og plassering
   js/art.js               Figurbibliotek: nisse, julenisse, rein, hare, rev, fugler, slede, tog …
-  js/icons.js             Illustrasjonene i de 24 lukene
+  js/icons.js             Illustrasjonene i de 24 lukene (tegnet i 88×88, skaleres til lukestørrelsen)
+  img/luker/              Bilder i lukene (bøker og film), 256×256 JPEG
   js/scene.js             Statiske lag: himmel, fjell, hus, luker, juletre, forgrunn
   js/engine.js            Planlegger og kjører levende elementer
   js/features-base.js     Grunnstemning + dag 1–8
   js/features-advent.js   Dag 9–24
   js/main.js              Oppstart, skalering, hovedløkke, midnattssjekk
 tests/date.test.js        Tester for datologikken
+tools/lag-lukebilder.py   Beskjærer og stiliserer nye lukebilder (Pillow + numpy)
 .github/workflows/pages.yml  Automatisk publisering
 ```
 
@@ -132,6 +134,10 @@ Alt som styrer *hva som skjer når* ligger i `public/js/config.js`:
 - `{ id: 'lucia', keep: false }` – bare denne dagen.
 - `{ id: 'reindeerTeam', until: 23 }` – blir værende til og med 23. desember.
 - `icon` – illustrasjonen i luken (funksjon i `icons.js`). `iconSky: true` gir nattehimmel bak.
+- `photo: 'img/luker/navn.jpg'` – et bilde (f.eks. dagens bok eller film) fyller luken i stedet for
+  illustrasjonen. Bildene lastes bare når luken er åpnet, og det statiske laget tegnes én gang til
+  når de er klare. Lag nye bilder med `python3 tools/lag-lukebilder.py foto.jpg public/img/luker/navn.jpg --hjorner …`,
+  som retter ut perspektivet, beskjærer kvadratisk og gir bildet en lun, litt malt stil (256×256, ~20 KB).
 
 Selve elementet registreres i en av `features-*.js` med samme id:
 
