@@ -278,7 +278,7 @@
   def('aurora', {
     ambient: function (w) {
       var st = w.st;
-      var I = st.day === 12 ? 1 : (st.isChristmasEve || st.afterChristmas) ? 0.8 : 0.34;
+      var I = st.isSpot('aurora') ? 1 : st.finale ? 0.8 : 0.34;
       var step = w.Q.extras < 1 ? 40 : (w.Q.fps > 40 ? 22 : 28);
       var sprite = getAurora();
       var ribbons = [

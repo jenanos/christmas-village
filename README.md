@@ -3,7 +3,23 @@
 En magisk julekalender for små barn, laget for å stå på en stor TV (16:9) gjennom hele desember.
 Seks fargerike hus i en snødekt nordisk landsby har til sammen 24 nummererte luker. Lukene åpner seg
 automatisk etter dagens dato, og hver dag kommer det noe nytt til i landsbyen: en hare, en snømann,
-nordlys, et luciatog, et juletog … helt til julenissen flyr over landsbyen på julaften.
+nordlys, et luciatog, et juletog … helt til julenissen flyr over landsbyen.
+
+**I år når landsbyen toppen søndag 20. desember** (fjerde advent), fordi familien reiser bort den 21.
+Til og med Lucia åpnes én luke om dagen. Den siste uka åpnes noen dager to luker samtidig:
+
+| Dato | Luker | Nytt i landsbyen |
+|---|---|---|
+| 14. des | 14 + 15 | Nissene pynter juletreet · en rev løper forbi |
+| 15. des | 16 | Julegaver fraktes på en slede |
+| 16. des | 17 + 18 | Dans rundt juletreet · juletoget |
+| 17. des | 19 | Reinsdyrene gjør seg klare |
+| 18. des | 20 + 21 | Verkstedet i full aktivitet · stjerneklar himmel |
+| 19. des | 22 + 23 | Julegaver overalt · sleden gjøres klar |
+| 20. des | 24 | Julenissen flyr over landsbyen (finalen) |
+
+Etter den 20. står landsbyen fullt pyntet med julenissen på himmelen. Planen styres av `open` i
+`public/js/config.js` – fjern `open` for å gå tilbake til en vanlig kalender med finale på julaften.
 
 Siden er helt statisk: ingen server, ingen database, ingen eksterne API-er, ingen byggesteg og
 ingen avhengigheter. Den kan hostes direkte på GitHub Pages.
@@ -35,16 +51,17 @@ Nyttige datoer å sjekke:
 - `?date=2026-12-01` – de første snøfnuggene
 - `?date=2026-12-06` – andre advent (det nye lyset får ekstra glans)
 - `?date=2026-12-13` – Lucia
-- `?date=2026-12-23` – sleden gjøres klar
-- `?date=2026-12-24` – julaften
-- `?date=2026-12-28` – romjul (alt er åpent)
+- `?date=2026-12-14` – første dag med to nye luker (14 og 15)
+- `?date=2026-12-19` – sleden gjøres klar (luke 22 og 23)
+- `?date=2026-12-20` – finalen: julenissen flyr, alle luker er åpne
+- `?date=2026-12-24` – julaften (landsbyen står fullt pyntet)
 
 Uten `date` brukes dagens dato i tidssonen **Europe/Oslo**. Siden sjekker datoen hvert 15. sekund,
 så hvis TV-en står på over midnatt toner landsbyen sakte ut og inn igjen med neste dags luke åpen.
 
 ### Automatiske tester
 
-Datologikken (åpne luker, adventssøndager, Oslo-tid rundt midnatt og sommertid, URL-parametere)
+Datologikken (åpne luker, lukeplanen, adventssøndager, Oslo-tid rundt midnatt og sommertid, URL-parametere)
 testes med Nodes innebygde testløper – ingen installasjon nødvendig:
 
 ```bash
@@ -130,9 +147,11 @@ Alt som styrer *hva som skjer når* ligger i `public/js/config.js`:
   features: [{ id: 'lucia', keep: false }] },
 ```
 
+- `day` – lukenummeret. `open: 16` – datoen luken åpnes (standard: samme som lukenummeret).
+  Flere luker kan ha samme `open`; da kommer begge nyhetene samme dag og begge lukene gløder.
 - `features: ['fox']` – reven kommer denne dagen og blir værende resten av desember.
-- `{ id: 'lucia', keep: false }` – bare denne dagen.
-- `{ id: 'reindeerTeam', until: 23 }` – blir værende til og med 23. desember.
+- `{ id: 'lucia', keep: false }` – bare den dagen luken åpnes.
+- `{ id: 'reindeerTeam', until: 23 }` – blir værende til og med luke 23.
 - `icon` – illustrasjonen i luken (funksjon i `icons.js`). `iconSky: true` gir nattehimmel bak.
 - `photo: 'img/luker/navn.jpg'` – et bilde (f.eks. dagens bok eller film) fyller luken i stedet for
   illustrasjonen. Bildene lastes bare når luken er åpnet, og det statiske laget tegnes én gang til
@@ -163,7 +182,7 @@ XV.defineFeature('fox', {
 Kontinuerlige elementer (som snøfall og peis) bruker `ambient: function (world) { return { layer, z, update, draw }; }`
 i stedet for `events`. Statiske deler (som snømannen eller fabrikken) tegnes i `scene.js` med
 `st.has('id')`. Den gradvise utviklingen (snømengde, lysslynger, kranser, antall nisser og stjerner)
-justeres i `XV.PROGRESSION`.
+justeres i `XV.PROGRESSION`, og følger antall åpne luker – ikke datoen.
 
 ## Tips for Samsung-TV-en
 
