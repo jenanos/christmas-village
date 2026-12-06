@@ -65,3 +65,51 @@ test('URL-parametere', () => {
   assert.strictEqual(D.readParams('?quality=ultra').quality, 'auto');
   assert.strictEqual(D.readParams('').quality, 'auto');
 });
+
+// Lukeplanen i config.js (lastes med en enkel window-stubb)
+global.window = { XV: {} };
+require('../public/js/config.js');
+const DAYS = global.window.XV.DAYS;
+const prog = (s) => D.villageProgress(dt(s), DAYS);
+
+test('lukeplanen: alle 24 luker er åpne og finalen skjer 20. desember', () => {
+  assert.strictEqual(DAYS.length, 24);
+  DAYS.forEach((d, i) => assert.strictEqual(d.day, i + 1));
+  // Ingen luke åpnes før en luke med lavere nummer
+  for (let i = 1; i < DAYS.length; i++) {
+    assert.ok((DAYS[i].open || DAYS[i].day) >= (DAYS[i - 1].open || DAYS[i - 1].day), 'luke ' + DAYS[i].day);
+  }
+  const p = prog('2026-12-20');
+  assert.strictEqual(p.finalDay, 20);
+  assert.strictEqual(p.stage, 24);
+  assert.deepStrictEqual(p.newToday, [24]);
+  assert.strictEqual(D.calendarState(dt('2026-12-20')).adventSunday, 4);
+});
+
+test('lukeplanen: én luke om dagen til Lucia, så noen doble dager', () => {
+  assert.deepStrictEqual(prog('2026-11-30'), { stage: 0, newToday: [], effectiveDay: 0, finalDay: 20 });
+  for (let d = 1; d <= 13; d++) {
+    const p = prog('2026-12-' + String(d).padStart(2, '0'));
+    assert.strictEqual(p.stage, d);
+    assert.deepStrictEqual(p.newToday, [d]);
+  }
+  const expect = { 14: [14, 15], 15: [16], 16: [17, 18], 17: [19], 18: [20, 21], 19: [22, 23], 20: [24] };
+  Object.keys(expect).forEach((d) => {
+    const p = prog('2026-12-' + d);
+    assert.deepStrictEqual(p.newToday, expect[d], d + '. des');
+    assert.strictEqual(p.stage, expect[d][expect[d].length - 1]);
+  });
+});
+
+test('lukeplanen: etter 20. desember står landsbyen fullt pyntet', () => {
+  ['2026-12-21', '2026-12-24', '2026-12-31'].forEach((s) => {
+    assert.deepStrictEqual(prog(s), { stage: 24, newToday: [24], effectiveDay: 20, finalDay: 20 });
+  });
+  assert.strictEqual(prog('2027-01-02').stage, 0);
+});
+
+test('villageProgress uten open-datoer er en vanlig kalender', () => {
+  const plain = DAYS.map((d) => ({ day: d.day }));
+  const p = D.villageProgress(dt('2026-12-22'), plain);
+  assert.deepStrictEqual(p, { stage: 22, newToday: [22], effectiveDay: 22, finalDay: 24 });
+});

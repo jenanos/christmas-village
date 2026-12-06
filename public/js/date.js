@@ -118,6 +118,34 @@
     };
   }
 
+  /**
+   * Hvor langt landsbyen har kommet på en dato, ut fra lukeplanen.
+   * Hver luke i `days` har `day` (lukenummeret) og eventuelt `open`
+   * (datoen i desember den åpnes; standard er samme som lukenummeret).
+   * Flere luker kan åpnes samme dag, slik at landsbyen kan nå toppen før julaften.
+   *
+   *  stage:     høyeste åpne lukenummer (0–24) – styrer all utvikling i landsbyen
+   *  newToday:  lukene som åpnes i dag (etter siste åpningsdag: de siste lukene)
+   *  effectiveDay: datoen planen gjelder for (datoer etter siste åpningsdag = siste åpningsdag)
+   *  finalDay:  datoen den siste luken åpnes
+   */
+  function villageProgress(dt, days) {
+    var finalDay = 0, i, o;
+    for (i = 0; i < days.length; i++) {
+      o = days[i].open || days[i].day;
+      if (o > finalDay) finalDay = o;
+    }
+    var eff = dt.m === 12 ? Math.min(dt.d, finalDay) : 0;
+    var stage = 0, newToday = [];
+    for (i = 0; i < days.length; i++) {
+      o = days[i].open || days[i].day;
+      if (o > eff) continue;
+      if (days[i].day > stage) stage = days[i].day;
+      if (o === eff) newToday.push(days[i].day);
+    }
+    return { stage: stage, newToday: newToday, effectiveDay: eff, finalDay: finalDay };
+  }
+
   /** Leser URL-parametere: ?date=…&quality=…&debug=1 */
   function readParams(search) {
     var out = {};
@@ -141,6 +169,7 @@
     parseDate: parseDate,
     adventSundays: adventSundays,
     calendarState: calendarState,
+    villageProgress: villageProgress,
     readParams: readParams,
     key: key
   };

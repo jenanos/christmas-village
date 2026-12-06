@@ -31,20 +31,29 @@
   // ---------- Tilstand for en dato ----------
   function buildState(dt) {
     var st = XV.date.calendarState(dt);
+    // Landsbyen følger lukeplanen (DAYS[].open), ikke bare datoen: noen dager
+    // åpnes to luker, og etter siste åpningsdag står alt fullt pyntet.
+    var prog = XV.date.villageProgress(dt, XV.DAYS);
+    var eff = prog.effectiveDay;
+    st.day = prog.stage;           // høyeste åpne luke – styrer all utvikling
+    st.openCount = prog.stage;
+    st.newLuker = prog.newToday;   // lukene som åpnes i dag
+    st.finale = prog.stage >= 24;  // julenissen har flydd: julaftenstemning
     var active = {}, intro = {};
     XV.BASE_FEATURES.forEach(function (id) { active[id] = true; intro[id] = 0; });
     XV.DAYS.forEach(function (d) {
+      var open = d.open || d.day;
       d.features.forEach(function (f) {
         var id = typeof f === 'string' ? f : f.id;
         var keep = typeof f === 'string' ? true : f.keep !== false;
         var until = (typeof f === 'object' && f.until) ? f.until : 99;
-        intro[id] = d.day;
-        if (st.day === d.day || (keep && st.day > d.day && st.day <= until)) active[id] = true;
+        intro[id] = open;
+        if (eff === open || (keep && eff > open && st.day <= until)) active[id] = true;
       });
     });
     st.active = active;
     st.has = function (id) { return !!active[id]; };
-    st.isSpot = function (id) { return st.day > 0 && intro[id] === st.day; };
+    st.isSpot = function (id) { return eff > 0 && intro[id] === eff; };
     return st;
   }
 
@@ -90,9 +99,10 @@
     XV.scene.loadPhotos(state, drawStatic);
     engine = new XV.Engine(state, Q);
     t = 0;
-    var info = state.day > 0 ? XV.DAYS[state.day - 1] : null;
-    stage.setAttribute('aria-label', 'Julekalender – ' + (info ? state.day + '. desember: ' + info.title : 'snart desember'));
-    document.title = state.day > 0 ? 'Julekalender – luke ' + state.day : 'Julekalender';
+    var nums = state.newLuker.length ? state.newLuker : (state.day > 0 ? [state.day] : []);
+    var titles = nums.map(function (n) { return 'luke ' + n + ': ' + XV.DAYS[n - 1].title; });
+    stage.setAttribute('aria-label', 'Julekalender – ' + (titles.length ? titles.join(', ') : 'snart desember'));
+    document.title = nums.length ? 'Julekalender – luke ' + nums.join(' og ') : 'Julekalender';
   }
 
   // ---------- Hovedløkke ----------
@@ -126,7 +136,7 @@
     if (span < 5000) return;
     var fps = perf.frames * 1000 / span;
     perf.frames = 0; perf.since = now; perf.warm++;
-    if (debugEl) debugEl.textContent = state.key + ' · dag ' + state.day + ' · advent ' + state.advent + ' · ' + qualityName + ' · ' + fps.toFixed(1) + ' fps (mål ' + fpsCap + ')';
+    if (debugEl) debugEl.textContent = state.key + ' · luke ' + state.day + (state.newLuker.length ? ' (ny: ' + state.newLuker.join('+') + ')' : '') + ' · advent ' + state.advent + ' · ' + qualityName + ' · ' + fps.toFixed(1) + ' fps (mål ' + fpsCap + ')';
     if (!auto || perf.warm < 2) return;
     if (fps < fpsCap * 0.78) perf.slow++; else perf.slow = 0;
     if (perf.slow >= 2) {

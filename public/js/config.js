@@ -2,7 +2,10 @@
  * config.js – ALT som styrer hva som skjer hvilken dag.
  *
  * Hver dag i DAYS har:
- *   day       – datoen i desember
+ *   day       – lukenummeret (1–24)
+ *   open      – (valgfritt) datoen i desember luken åpnes. Standard er samme som
+ *               lukenummeret. Flere luker kan åpnes samme dag – da kommer begge
+ *               dagenes nyheter samtidig.
  *   title     – kort beskrivelse (vises ikke, brukes til skjermlesere/README)
  *   icon      – hvilken illustrasjon som vises i luken (se icons.js)
  *   iconSky   – true = luken har nattehimmel som bakgrunn i stedet for varmt lys
@@ -12,11 +15,21 @@
  *   features  – nye elementer i landsbyen fra denne dagen.
  *               En streng = elementet blir værende ut desember.
  *               { id, keep: false } = gjelder bare denne dagen.
- *               { id, until: 23 }   = blir værende til og med dag 23.
+ *               { id, until: 23 }   = blir værende til og med luke 23.
+ *
+ * Landsbyens utvikling (snø, lysslynger, nisser …) følger hvor mange luker som
+ * er åpne, ikke selve datoen. Etter siste åpningsdag står alt fullt pyntet.
  *
  * Selve elementene (tegning + animasjon) ligger i features.js under samme id.
  * Den dagen et element introduseres er det "i rampelyset" og gjentas oftere,
  * slik at det alltid er noe nytt å se uansett når familien kommer inn i rommet.
+ *
+ * 2026: Familien reiser bort 21. desember, så landsbyen skal nå toppen (julenissen
+ * flyr) søndag 20. desember – fjerde advent. Til og med Lucia åpnes én luke om dagen;
+ * den siste uka åpnes noen dager to luker samtidig:
+ *   14. des: luke 14 + 15   16. des: luke 17 + 18   18. des: luke 20 + 21
+ *   19. des: luke 22 + 23   20. des: luke 24 (finalen)
+ * Fjern `open` fra dagene for å gå tilbake til vanlig kalender med julaften den 24.
  */
 (function (XV) {
   'use strict';
@@ -36,22 +49,22 @@
     { day: 12, icon: 'aurora',       title: 'Nordlys på himmelen',  iconSky: true,     features: ['aurora'] },
     { day: 13, icon: 'lucia',        title: 'Luciatog med lys og stjerner',            features: [{ id: 'lucia', keep: false }] },
     { day: 14, icon: 'tree',         title: 'Nissene pynter juletreet',                features: ['treeDecorations', { id: 'treeDecorating', keep: false }] },
-    { day: 15, icon: 'fox',          title: 'En liten rev løper forbi',                features: ['fox'] },
-    { day: 16, icon: 'giftSled',     title: 'Julegaver fraktes på en slede',           features: ['giftSled'] },
-    { day: 17, icon: 'dance',        title: 'Nissene danser rundt juletreet',          features: ['treeDance'] },
-    { day: 18, icon: 'train',        title: 'Et lite juletog kjører gjennom landsbyen', features: ['train'] },
-    { day: 19, icon: 'reindeerTeam', title: 'Reinsdyrene gjør seg klare',              features: [{ id: 'reindeerTeam', until: 23 }] },
-    { day: 20, icon: 'workshop',     title: 'Julenissens verksted er i full aktivitet', features: ['workshop'] },
-    { day: 21, icon: 'stars',        title: 'En ekstra stjerneklar vinterhimmel', iconSky: true, features: ['starryNight'] },
-    { day: 22, icon: 'gifts',        title: 'Landsbyen fylles med julegaver',          features: ['giftPiles'] },
-    { day: 23, icon: 'sleigh',       title: 'Nissen gjør klar sleden',                 features: [{ id: 'sleighReady', keep: false }] },
-    { day: 24, icon: 'santa',        title: 'Julenissen flyr over landsbyen', iconSky: true, features: [{ id: 'santaFlight', keep: false }, { id: 'christmasEve', keep: false }] }
+    { day: 15, icon: 'fox',          open: 14, title: 'En liten rev løper forbi',                features: ['fox'] },
+    { day: 16, icon: 'giftSled',     open: 15, title: 'Julegaver fraktes på en slede',           features: ['giftSled'] },
+    { day: 17, icon: 'dance',        open: 16, title: 'Nissene danser rundt juletreet',          features: ['treeDance'] },
+    { day: 18, icon: 'train',        open: 16, title: 'Et lite juletog kjører gjennom landsbyen', features: ['train'] },
+    { day: 19, icon: 'reindeerTeam', open: 17, title: 'Reinsdyrene gjør seg klare',              features: [{ id: 'reindeerTeam', until: 23 }] },
+    { day: 20, icon: 'workshop',     open: 18, title: 'Julenissens verksted er i full aktivitet', features: ['workshop'] },
+    { day: 21, icon: 'stars',        open: 18, title: 'En ekstra stjerneklar vinterhimmel', iconSky: true, features: ['starryNight'] },
+    { day: 22, icon: 'gifts',        open: 19, title: 'Landsbyen fylles med julegaver',          features: ['giftPiles'] },
+    { day: 23, icon: 'sleigh',       open: 19, title: 'Nissen gjør klar sleden',                 features: [{ id: 'sleighReady', keep: false }] },
+    { day: 24, icon: 'santa',        open: 20, title: 'Julenissen flyr over landsbyen', iconSky: true, features: [{ id: 'santaFlight', keep: false }, { id: 'christmasEve', keep: false }] }
   ];
 
   /** Elementer som alltid er med – den rolige grunnstemningen. */
   XV.BASE_FEATURES = ['chimneySmoke', 'fireplace', 'adventCandles', 'stringLights', 'starTwinkle', 'skyBirds', 'calendarGlow'];
 
-  /** Gradvis utvikling gjennom desember. */
+  /** Gradvis utvikling gjennom desember. `day` er antall åpne luker (0–24), ikke datoen. */
   XV.PROGRESSION = {
     /** Snø på bakken og takene, 0–1. */
     snowDepth: function (day) { return day <= 0 ? 0.15 : Math.min(1, 0.3 + day * 0.035); },
@@ -61,9 +74,9 @@
       if (day === 1) return 0.22;
       return Math.min(1, 0.4 + day * 0.03);
     },
-    /** Dagen hvert hus (indeks 0–5) får lysslynger på taket. */
+    /** Luken som gir hvert hus (indeks 0–5) lysslynger på taket. */
     roofLightDays: [1, 9, 5, 13, 3, 17],
-    /** Dagen hvert hus får krans på døra. */
+    /** Luken som gir hvert hus krans på døra. */
     wreathDays: [6, 2, 10, 4, 14, 8],
     /** Antall nisser som rusler rundt i landsbyen. */
     elves: function (day) { return day >= 17 ? 3 : day >= 8 ? 2 : day >= 2 ? 1 : 0; },

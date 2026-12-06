@@ -128,7 +128,7 @@
   def('stringLights', {
     ambient: function (w) {
       var low = w.Q.extras < 1;
-      var eve = w.st.isChristmasEve || w.st.afterChristmas;
+      var eve = w.st.finale;
       // Geometrien (G.bulbs) er bygget før motoren startes.
       function make(arr, layer) {
         return {
@@ -205,81 +205,92 @@
     }]
   });
 
-  // Dagens luke: glød, glitter og en liten åpningsanimasjon
+  // Dagens luke(r): glød, glitter og en liten åpningsanimasjon.
+  // Noen dager åpnes to luker samtidig – da får begge sin egen glød, og
+  // skoddene på den andre slår seg opp litt etter den første.
   def('calendarGlow', {
     ambient: function (w) {
       var st = w.st;
-      var idx = st.day >= 1 ? st.day - 1 : 0;
-      var win = G.windows[idx];
       var preview = st.day === 0; // før 1. desember: luke 1 gløder svakt
+      var nums = preview || !st.newLuker.length ? [1] : st.newLuker;
       var pad = 44;
-      var glow = U.makeCanvas(win.w + pad * 2, win.h + pad * 2);
-      var g = glow.getContext('2d');
-      for (var i = 14; i >= 1; i--) {
-        g.strokeStyle = 'rgba(255,214,110,' + (0.07 + (14 - i) * 0.016) + ')';
-        g.lineWidth = i * 2.8;
-        A.rrect(g, pad - 6, pad - 6, win.w + 12, win.h + 12, 8);
-        g.stroke();
-      }
-      g.strokeStyle = 'rgba(255,236,170,0.95)'; g.lineWidth = 4;
-      A.rrect(g, pad - 7, pad - 7, win.w + 14, win.h + 14, 6); g.stroke();
-
-      var house = L.houses[win.house];
-      var openStart = 1.4, openDur = 2.2;
-      var nextBurst = 6;
-      function perim(k) {
+      var openDur = 2.2;
+      var items = nums.map(function (n, j) {
+        var win = G.windows[n - 1];
+        var glow = U.makeCanvas(win.w + pad * 2, win.h + pad * 2);
+        var g = glow.getContext('2d');
+        for (var i = 14; i >= 1; i--) {
+          g.strokeStyle = 'rgba(255,214,110,' + (0.07 + (14 - i) * 0.016) + ')';
+          g.lineWidth = i * 2.8;
+          A.rrect(g, pad - 6, pad - 6, win.w + 12, win.h + 12, 8);
+          g.stroke();
+        }
+        g.strokeStyle = 'rgba(255,236,170,0.95)'; g.lineWidth = 4;
+        A.rrect(g, pad - 7, pad - 7, win.w + 14, win.h + 14, 6); g.stroke();
+        return {
+          win: win, glow: glow, house: L.houses[win.house],
+          openStart: 1.4 + j * 1.6, phase: j * 1.7, nextBurst: 6 + j * 3
+        };
+      });
+      function perim(win, k) {
         var x = win.x - 10, y = win.y - 10, ww = win.w + 20, hh = win.h + 20, per = 2 * (ww + hh), d = (k % 1) * per;
         if (d < ww) return [x + d, y];
         d -= ww; if (d < hh) return [x + ww, y + d];
         d -= hh; if (d < ww) return [x + ww - d, y + hh];
         d -= ww; return [x, y + hh - d];
       }
+      function drawOne(ctx, t, it) {
+        var win = it.win;
+        var pulse = preview ? 0.25 + 0.15 * Math.sin(t * 1.2) : 0.78 + 0.22 * Math.sin(t * 2 + it.phase);
+        ctx.globalAlpha = pulse;
+        ctx.drawImage(it.glow, win.x - pad, win.y - pad);
+        ctx.globalAlpha = 1;
+        if (preview) return;
+        // Glitrestjerner som vandrer rundt rammen
+        for (var s = 0; s < 3; s++) {
+          var p = perim(win, t * 0.07 + s / 3 + it.phase);
+          A.sparkle(ctx, p[0], p[1], 7, '#fffbe0', 0.6 + 0.4 * Math.sin(t * 4 + s * 2));
+        }
+        // Skodder som slår seg opp når siden lastes / ny dag starter
+        var k = (t - it.openStart) / openDur;
+        if (k < 1) {
+          var e = U.smooth(Math.max(0, k));
+          var hw = win.w / 2;
+          var sw = hw * (1 - e);
+          ctx.fillStyle = it.house.shutter;
+          ctx.fillRect(win.x, win.y, sw, win.h);
+          ctx.fillRect(win.x + win.w - sw, win.y, sw, win.h);
+          ctx.fillStyle = U.shade(it.house.shutter, -0.25);
+          ctx.fillRect(win.x + sw - 3, win.y, 3, win.h);
+          ctx.fillRect(win.x + win.w - sw, win.y, 3, win.h);
+          if (k < 0) {
+            var B = XV.scene.BADGE;
+            A.circle(ctx, win.x + hw, win.y + win.h / 2, B.r, XV.PALETTE.cream);
+            ctx.fillStyle = '#7d1d24';
+            ctx.font = 'bold ' + (win.n >= 10 ? B.font2 : B.font1) + 'px ' + XV.scene.FONT;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(win.n), win.x + hw, win.y + win.h / 2 + 2);
+          }
+          if (k > 0 && k < 0.2) {
+            w.burst(win.x + hw, win.y + win.h / 2, { n: 2, layer: 'mid', speed: 120, life: 1.2, size: 7, colors: ['#fff3b0', '#ffe08a'] });
+          }
+        }
+      }
       return {
         layer: 'mid', z: 10,
         update: function (t) {
-          if (!preview && t > nextBurst) {
+          if (preview) return;
+          items.forEach(function (it) {
+            if (t <= it.nextBurst) return;
             for (var i = 0; i < 4; i++) {
-              var p = perim(Math.random());
+              var p = perim(it.win, Math.random());
               w.burst(p[0], p[1], { n: 3, layer: 'mid', speed: 40, life: 1.3, size: 6, colors: ['#fff3b0', '#ffe08a', '#ffffff'] });
             }
-            nextBurst = t + U.rand(7, 13);
-          }
+            it.nextBurst = t + U.rand(7, 13);
+          });
         },
         draw: function (ctx, t) {
-          var pulse = preview ? 0.25 + 0.15 * Math.sin(t * 1.2) : 0.78 + 0.22 * Math.sin(t * 2);
-          ctx.globalAlpha = pulse;
-          ctx.drawImage(glow, win.x - pad, win.y - pad);
-          ctx.globalAlpha = 1;
-          if (preview) return;
-          // Glitrestjerner som vandrer rundt rammen
-          for (var s = 0; s < 3; s++) {
-            var p = perim(t * 0.07 + s / 3);
-            A.sparkle(ctx, p[0], p[1], 7, '#fffbe0', 0.6 + 0.4 * Math.sin(t * 4 + s * 2));
-          }
-          // Skodder som slår seg opp når siden lastes / ny dag starter
-          var k = (t - openStart) / openDur;
-          if (k < 1) {
-            var e = U.smooth(k);
-            var hw = win.w / 2;
-            var sw = hw * (1 - e);
-            ctx.fillStyle = house.shutter;
-            ctx.fillRect(win.x, win.y, sw, win.h);
-            ctx.fillRect(win.x + win.w - sw, win.y, sw, win.h);
-            ctx.fillStyle = U.shade(house.shutter, -0.25);
-            ctx.fillRect(win.x + sw - 3, win.y, 3, win.h);
-            ctx.fillRect(win.x + win.w - sw, win.y, 3, win.h);
-            if (k < 0) {
-              var B = XV.scene.BADGE;
-              A.circle(ctx, win.x + hw, win.y + win.h / 2, B.r, XV.PALETTE.cream);
-              ctx.fillStyle = '#7d1d24';
-              ctx.font = 'bold ' + (win.n >= 10 ? B.font2 : B.font1) + 'px ' + XV.scene.FONT;
-              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText(String(win.n), win.x + hw, win.y + win.h / 2 + 2);
-            }
-            if (k > 0 && k < 0.2) {
-              w.burst(win.x + hw, win.y + win.h / 2, { n: 2, layer: 'mid', speed: 120, life: 1.2, size: 7, colors: ['#fff3b0', '#ffe08a'] });
-            }
-          }
+          for (var i = 0; i < items.length; i++) drawOne(ctx, t, items[i]);
         }
       };
     }
@@ -321,7 +332,7 @@
       var density = XV.PROGRESSION.snowfall(st.day);
       var n = Math.round(w.Q.snow * density);
       var crystals = st.day === 1 ? 9 : Math.round(4 * w.Q.extras);
-      var eve = st.isChristmasEve || st.afterChristmas;
+      var eve = st.finale;
       var flakes = [];
       function make(f, top) {
         var size = Math.random();
