@@ -43,7 +43,7 @@
     { day: 6,  icon: 'sledding',     title: 'Nissene aker',                            photo: 'img/luker/brillebjorn-storebror.jpg', features: ['sledding'] },
     { day: 7,  icon: 'reindeer',     title: 'Et reinsdyr dukker opp',                  photo: 'img/luker/karsten-petra.jpg',         features: ['reindeer'] },
     { day: 8,  icon: 'gingerbread',  title: 'Pepperkakehuset åpner',                   photo: 'img/luker/alt-du-kan-bli.jpg',        features: ['gingerbread'] },
-    { day: 9,  icon: 'birds',        title: 'Fugler samler seg rundt et fuglebrett',   features: ['birdFeeder'] },
+    { day: 9,  icon: 'birds',        title: 'Fugler samler seg rundt et fuglebrett',   photo: 'img/luker/verdensrommet.jpg',         features: ['birdFeeder'] },
     { day: 10, icon: 'snowballs',    title: 'Nissene har snøballkrig',                 features: ['snowballFight'] },
     { day: 11, icon: 'factory',      title: 'En liten julegavefabrikk åpner',          features: ['giftFactory'] },
     { day: 12, icon: 'aurora',       title: 'Nordlys på himmelen',  iconSky: true,     features: ['aurora'] },
