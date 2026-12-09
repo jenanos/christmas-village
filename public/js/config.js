@@ -37,7 +37,7 @@
   XV.DAYS = [
     { day: 1,  icon: 'snowflake',    title: 'De første snøfnuggene faller',            features: ['snowfall'] },
     { day: 2,  icon: 'elf',          title: 'En liten nisse dukker opp',               features: ['elves', 'peekers'] },
-    { day: 3,  icon: 'hare',         title: 'En hare hopper gjennom snøen',            features: ['hare'] },
+    { day: 3,  icon: 'hare',         title: 'En hare hopper gjennom snøen',            photo: 'img/luker/verdensrommet.jpg',         features: ['hare'] },
     { day: 4,  icon: 'lights',       title: 'Det tennes lys i husene',                 photo: 'img/luker/brillebjorn-gronn.jpg',     features: ['houseLights'] },
     { day: 5,  icon: 'snowman',      title: 'En snømann bygges',                       photo: 'img/luker/kardemomme-by.jpg',         features: ['snowman'] },
     { day: 6,  icon: 'sledding',     title: 'Nissene aker',                            photo: 'img/luker/brillebjorn-storebror.jpg', features: ['sledding'] },
