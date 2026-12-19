@@ -24,44 +24,43 @@
  * Den dagen et element introduseres er det "i rampelyset" og gjentas oftere,
  * slik at det alltid er noe nytt å se uansett når familien kommer inn i rommet.
  *
- * 2026: Familien reiser bort 21. desember, så landsbyen skal nå toppen (julenissen
- * flyr) søndag 20. desember – fjerde advent. Til og med Lucia åpnes én luke om dagen;
- * den siste uka åpnes noen dager to luker samtidig:
- *   14. des: luke 14 + 15   16. des: luke 17 + 18   18. des: luke 20 + 21
- *   19. des: luke 22 + 23   20. des: luke 24 (finalen)
+ * 2026: Familien er hjemme til og med 22. desember, så landsbyen når toppen
+ * (julenissen flyr) da. Til og med den 21. åpnes én luke om dagen, slik at antall
+ * åpne luker er det samme som datoen. Den 22. åpnes de tre siste lukene (22, 23 og 24).
+ * Sleden gjøres klar den 21. (sammen med luke 21), dagen før julenissen flyr.
  * Fjern `open` fra dagene for å gå tilbake til vanlig kalender med julaften den 24.
  *
  * Alle lukene har et bilde (bok, film eller spill). Lørdager er det Kardemomme by-filmen
- * (5., 12. og 19. des) og søndag 13. og 20. des er det Mario Kart. Noen bøker brukes to ganger.
+ * (5., 12. og 19. des) og søndager Mario Kart (13. og 20. des). Noen bøker brukes to ganger.
  */
 (function (XV) {
   'use strict';
 
   XV.DAYS = [
-    { day: 1,  icon: 'snowflake',    title: 'De første snøfnuggene faller',            photo: 'img/luker/karsten-petra.jpg',           features: ['snowfall'] },
-    { day: 2,  icon: 'elf',          title: 'En liten nisse dukker opp',               photo: 'img/luker/alt-du-kan-bli.jpg',          features: ['elves', 'peekers'] },
-    { day: 3,  icon: 'hare',         title: 'En hare hopper gjennom snøen',            photo: 'img/luker/verdensrommet.jpg',           features: ['hare'] },
-    { day: 4,  icon: 'lights',       title: 'Det tennes lys i husene',                 photo: 'img/luker/brillebjorn-gronn.jpg',       features: ['houseLights'] },
-    { day: 5,  icon: 'snowman',      title: 'En snømann bygges',                       photo: 'img/luker/kardemomme-by.jpg',           features: ['snowman'] },
-    { day: 6,  icon: 'sledding',     title: 'Nissene aker',                            photo: 'img/luker/brillebjorn-storebror.jpg',   features: ['sledding'] },
-    { day: 7,  icon: 'reindeer',     title: 'Et reinsdyr dukker opp',                  photo: 'img/luker/karsten-petra.jpg',           features: ['reindeer'] },
-    { day: 8,  icon: 'gingerbread',  title: 'Pepperkakehuset åpner',                   photo: 'img/luker/alt-du-kan-bli.jpg',          features: ['gingerbread'] },
-    { day: 9,  icon: 'birds',        title: 'Fugler samler seg rundt et fuglebrett',   photo: 'img/luker/verdensrommet.jpg',           features: ['birdFeeder'] },
-    { day: 10, icon: 'snowballs',    title: 'Nissene har snøballkrig',                 photo: 'img/luker/brillebjorn-gronn.jpg',       features: ['snowballFight'] },
-    { day: 11, icon: 'factory',      title: 'En liten julegavefabrikk åpner',          photo: 'img/luker/brillebjorn-storebror.jpg',   features: ['giftFactory'] },
-    { day: 12, icon: 'aurora',       title: 'Nordlys på himmelen',  iconSky: true,     photo: 'img/luker/kardemomme-by.jpg',           features: ['aurora'] },
-    { day: 13, icon: 'lucia',        title: 'Luciatog med lys og stjerner',            photo: 'img/luker/mario-kart.jpg',              features: [{ id: 'lucia', keep: false }] },
-    { day: 14, icon: 'tree',         title: 'Nissene pynter juletreet',                photo: 'img/luker/majas-alfabet.jpg',           features: ['treeDecorations', { id: 'treeDecorating', keep: false }] },
-    { day: 15, icon: 'fox',          open: 14, title: 'En liten rev løper forbi',                photo: 'img/luker/petter-kanin.jpg',            features: ['fox'] },
-    { day: 16, icon: 'giftSled',     open: 15, title: 'Julegaver fraktes på en slede',           photo: 'img/luker/mummitrollet-overnatter.jpg', features: ['giftSled'] },
-    { day: 17, icon: 'dance',        open: 16, title: 'Nissene danser rundt juletreet',          photo: 'img/luker/bamsefars-fodselsdag.jpg',    features: ['treeDance'] },
-    { day: 18, icon: 'train',        open: 16, title: 'Et lite juletog kjører gjennom landsbyen', photo: 'img/luker/karius-baktus.jpg',           features: ['train'] },
-    { day: 19, icon: 'reindeerTeam', open: 17, title: 'Reinsdyrene gjør seg klare',              photo: 'img/luker/fire-arstider.jpg',           features: [{ id: 'reindeerTeam', until: 23 }] },
-    { day: 20, icon: 'workshop',     open: 18, title: 'Julenissens verksted er i full aktivitet', photo: 'img/luker/kaptein-sabeltann.jpg',       features: ['workshop'] },
-    { day: 21, icon: 'stars',        open: 18, title: 'En ekstra stjerneklar vinterhimmel', iconSky: true, photo: 'img/luker/tryllefloyten.jpg',           features: ['starryNight'] },
-    { day: 22, icon: 'gifts',        open: 19, title: 'Landsbyen fylles med julegaver',          photo: 'img/luker/kardemomme-by.jpg',           features: ['giftPiles'] },
-    { day: 23, icon: 'sleigh',       open: 19, title: 'Nissen gjør klar sleden',                 photo: 'img/luker/mummitrollet-overnatter.jpg', features: [{ id: 'sleighReady', keep: false }] },
-    { day: 24, icon: 'santa',        open: 20, title: 'Julenissen flyr over landsbyen', iconSky: true, photo: 'img/luker/mario-kart.jpg',              features: [{ id: 'santaFlight', keep: false }, { id: 'christmasEve', keep: false }] }
+    { day: 1,  icon: 'snowflake',    title: 'De første snøfnuggene faller',                            photo: 'img/luker/karsten-petra.jpg',           features: ['snowfall'] },
+    { day: 2,  icon: 'elf',          title: 'En liten nisse dukker opp',                               photo: 'img/luker/alt-du-kan-bli.jpg',          features: ['elves', 'peekers'] },
+    { day: 3,  icon: 'hare',         title: 'En hare hopper gjennom snøen',                            photo: 'img/luker/verdensrommet.jpg',           features: ['hare'] },
+    { day: 4,  icon: 'lights',       title: 'Det tennes lys i husene',                                 photo: 'img/luker/brillebjorn-gronn.jpg',       features: ['houseLights'] },
+    { day: 5,  icon: 'snowman',      title: 'En snømann bygges',                                       photo: 'img/luker/kardemomme-by.jpg',           features: ['snowman'] },
+    { day: 6,  icon: 'sledding',     title: 'Nissene aker',                                            photo: 'img/luker/brillebjorn-storebror.jpg',   features: ['sledding'] },
+    { day: 7,  icon: 'reindeer',     title: 'Et reinsdyr dukker opp',                                  photo: 'img/luker/karsten-petra.jpg',           features: ['reindeer'] },
+    { day: 8,  icon: 'gingerbread',  title: 'Pepperkakehuset åpner',                                   photo: 'img/luker/alt-du-kan-bli.jpg',          features: ['gingerbread'] },
+    { day: 9,  icon: 'birds',        title: 'Fugler samler seg rundt et fuglebrett',                   photo: 'img/luker/verdensrommet.jpg',           features: ['birdFeeder'] },
+    { day: 10, icon: 'snowballs',    title: 'Nissene har snøballkrig',                                 photo: 'img/luker/brillebjorn-gronn.jpg',       features: ['snowballFight'] },
+    { day: 11, icon: 'factory',      title: 'En liten julegavefabrikk åpner',                          photo: 'img/luker/brillebjorn-storebror.jpg',   features: ['giftFactory'] },
+    { day: 12, icon: 'aurora',       title: 'Nordlys på himmelen',  iconSky: true,                     photo: 'img/luker/kardemomme-by.jpg',           features: ['aurora'] },
+    { day: 13, icon: 'lucia',        title: 'Luciatog med lys og stjerner',                            photo: 'img/luker/mario-kart.jpg',              features: [{ id: 'lucia', keep: false }] },
+    { day: 14, icon: 'tree',         title: 'Nissene pynter juletreet',                                photo: 'img/luker/majas-alfabet.jpg',           features: ['treeDecorations', { id: 'treeDecorating', keep: false }] },
+    { day: 15, icon: 'fox',          title: 'En liten rev løper forbi',                                photo: 'img/luker/petter-kanin.jpg',            features: ['fox'] },
+    { day: 16, icon: 'giftSled',     title: 'Julegaver fraktes på en slede',                           photo: 'img/luker/mummitrollet-overnatter.jpg', features: ['giftSled'] },
+    { day: 17, icon: 'dance',        title: 'Nissene danser rundt juletreet',                          photo: 'img/luker/bamsefars-fodselsdag.jpg',    features: ['treeDance'] },
+    { day: 18, icon: 'train',        title: 'Et lite juletog kjører gjennom landsbyen',                photo: 'img/luker/karius-baktus.jpg',           features: ['train'] },
+    { day: 19, icon: 'reindeerTeam', title: 'Reinsdyrene gjør seg klare',                              photo: 'img/luker/kardemomme-by.jpg',           features: [{ id: 'reindeerTeam', until: 23 }] },
+    { day: 20, icon: 'workshop',     title: 'Julenissens verksted er i full aktivitet',                photo: 'img/luker/mario-kart.jpg',              features: ['workshop'] },
+    { day: 21, icon: 'stars',        title: 'Stjerneklar himmel, og nissen gjør klar sleden', iconSky: true,photo: 'img/luker/tryllefloyten.jpg',           features: ['starryNight', { id: 'sleighReady', keep: false }] },
+    { day: 22, icon: 'gifts',        title: 'Landsbyen fylles med julegaver',                          photo: 'img/luker/kaptein-sabeltann.jpg',       features: ['giftPiles'] },
+    { day: 23, icon: 'sleigh',       open: 22, title: 'Sleden står klar til å fly',                    photo: 'img/luker/fire-arstider.jpg',           features: [] },
+    { day: 24, icon: 'santa',        open: 22, title: 'Julenissen flyr over landsbyen', iconSky: true, photo: 'img/luker/mummitrollet-overnatter.jpg', features: [{ id: 'santaFlight', keep: false }, { id: 'christmasEve', keep: false }] }
   ];
 
   /** Elementer som alltid er med – den rolige grunnstemningen. */

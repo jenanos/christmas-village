@@ -5,21 +5,21 @@ Seks fargerike hus i en snødekt nordisk landsby har til sammen 24 nummererte lu
 automatisk etter dagens dato, og hver dag kommer det noe nytt til i landsbyen: en hare, en snømann,
 nordlys, et luciatog, et juletog … helt til julenissen flyr over landsbyen.
 
-**I år når landsbyen toppen søndag 20. desember** (fjerde advent), fordi familien reiser bort den 21.
-Til og med Lucia åpnes én luke om dagen. Den siste uka åpnes noen dager to luker samtidig:
+**I år når landsbyen toppen tirsdag 22. desember**, fordi familien er hjemme til og med den 22.
+Til og med den 21. åpnes én luke om dagen, så antall åpne luker er det samme som datoen.
+Den 22. åpnes de tre siste lukene samtidig:
 
 | Dato | Luker | Nytt i landsbyen |
 |---|---|---|
-| 14. des | 14 + 15 | Nissene pynter juletreet · en rev løper forbi |
-| 15. des | 16 | Julegaver fraktes på en slede |
-| 16. des | 17 + 18 | Dans rundt juletreet · juletoget |
-| 17. des | 19 | Reinsdyrene gjør seg klare |
-| 18. des | 20 + 21 | Verkstedet i full aktivitet · stjerneklar himmel |
-| 19. des | 22 + 23 | Julegaver overalt · sleden gjøres klar |
-| 20. des | 24 | Julenissen flyr over landsbyen (finalen) |
+| 19. des | 19 | Reinsdyrene gjør seg klare |
+| 20. des | 20 | Verkstedet i full aktivitet |
+| 21. des | 21 | Stjerneklar himmel · sleden gjøres klar |
+| 22. des | 22 + 23 + 24 | Julegaver overalt · julenissen flyr over landsbyen (finalen) |
 
-Etter den 20. står landsbyen fullt pyntet med julenissen på himmelen. Planen styres av `open` i
+Etter den 22. står landsbyen fullt pyntet med julenissen på himmelen. Planen styres av `open` i
 `public/js/config.js` – fjern `open` for å gå tilbake til en vanlig kalender med finale på julaften.
+
+Lørdager er det Kardemomme by-filmen i luken, og søndager Mario Kart.
 
 Siden er helt statisk: ingen server, ingen database, ingen eksterne API-er, ingen byggesteg og
 ingen avhengigheter. Den kan hostes direkte på GitHub Pages.
@@ -51,9 +51,8 @@ Nyttige datoer å sjekke:
 - `?date=2026-12-01` – de første snøfnuggene
 - `?date=2026-12-06` – andre advent (det nye lyset får ekstra glans)
 - `?date=2026-12-13` – Lucia
-- `?date=2026-12-14` – første dag med to nye luker (14 og 15)
-- `?date=2026-12-19` – sleden gjøres klar (luke 22 og 23)
-- `?date=2026-12-20` – finalen: julenissen flyr, alle luker er åpne
+- `?date=2026-12-21` – sleden gjøres klar, dagen før finalen
+- `?date=2026-12-22` – finalen: luke 22, 23 og 24 åpnes og julenissen flyr
 - `?date=2026-12-24` – julaften (landsbyen står fullt pyntet)
 
 Uten `date` brukes dagens dato i tidssonen **Europe/Oslo**. Siden sjekker datoen hvert 15. sekund,
